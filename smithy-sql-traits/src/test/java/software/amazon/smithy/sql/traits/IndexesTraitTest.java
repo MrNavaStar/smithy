@@ -23,10 +23,10 @@ public class IndexesTraitTest {
     @Test
     public void loadsEntries() {
         TraitFactory factory = TraitFactory.createServiceFactory();
-        Node node = Node.parse("{\"entries\": ["
+        Node node = Node.parse("["
                 + "{\"columns\": [\"email\"], \"unique\": true},"
                 + "{\"name\": \"customer_name_idx\", \"columns\": [\"customer\", \"name\"]}"
-                + "]}");
+                + "]");
         IndexesTrait indexesTrait = (IndexesTrait) factory.createTrait(IndexesTrait.ID, TARGET, node).get();
 
         assertThat(indexesTrait.getEntries().size(), equalTo(2));
@@ -46,18 +46,18 @@ public class IndexesTraitTest {
     public void rejectsEmptyEntries() {
         TraitFactory factory = TraitFactory.createServiceFactory();
         assertThrows(SourceException.class,
-                () -> factory.createTrait(IndexesTrait.ID, TARGET, Node.parse("{\"entries\": []}")));
+                () -> factory.createTrait(IndexesTrait.ID, TARGET, Node.parse("[]")));
     }
 
     @Test
     public void rejectsEntryWithoutColumns() {
         TraitFactory factory = TraitFactory.createServiceFactory();
         assertThrows(RuntimeException.class,
-                () -> factory.createTrait(IndexesTrait.ID, TARGET, Node.parse("{\"entries\": [{\"unique\": true}]}")));
+                () -> factory.createTrait(IndexesTrait.ID, TARGET, Node.parse("[{\"unique\": true}]")));
     }
 
     @Test
-    public void rejectsMissingEntries() {
+    public void rejectsNonArrayValue() {
         TraitFactory factory = TraitFactory.createServiceFactory();
         assertThrows(RuntimeException.class, () -> factory.createTrait(IndexesTrait.ID, TARGET, Node.parse("{}")));
     }

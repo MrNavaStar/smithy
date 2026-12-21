@@ -6,7 +6,7 @@ use smithy.sql#indexes
 use smithy.sql#table
 
 @table(name: "things")
-@indexes(entries: [{ columns: ["nope"] }])
+@indexes([{ columns: ["nope"] }])
 structure Thing {
     @required
     id: String

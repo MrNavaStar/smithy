@@ -84,13 +84,14 @@ structure references {
 
 /// Declares secondary indexes on a `@smithy.sql#table` shape.
 ///
+/// The trait value is a list of index entries; each entry names the members
+/// that form the index, in order.
+///
 /// A unique index doubles as the deduplication invariant for the columns it
 /// covers; generators rely on it to make upsert-style operations well-defined.
 @trait(selector: "structure")
-structure indexes {
-    /// The index entries. Each entry names the members that form the index.
-    @required
-    entries: IndexEntryList
+list indexes {
+    member: IndexEntry
 }
 
 /// One index declaration within `@smithy.sql#indexes`.
@@ -108,12 +109,6 @@ structure IndexEntry {
 
     /// Whether the index enforces uniqueness.
     unique: Boolean
-}
-
-/// The list member type used by `@smithy.sql#indexes`.
-@private
-list IndexEntryList {
-    member: IndexEntry
 }
 
 /// The list member type used by `@smithy.sql#table` and

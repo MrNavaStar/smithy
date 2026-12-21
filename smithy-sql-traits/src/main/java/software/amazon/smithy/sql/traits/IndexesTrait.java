@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import software.amazon.smithy.model.SourceException;
-import software.amazon.smithy.model.node.ArrayNode;
 import software.amazon.smithy.model.node.Node;
 import software.amazon.smithy.model.node.ObjectNode;
 import software.amazon.smithy.model.shapes.ShapeId;
@@ -24,15 +23,13 @@ import software.amazon.smithy.utils.ToSmithyBuilder;
 public final class IndexesTrait extends AbstractTrait implements ToSmithyBuilder<IndexesTrait> {
     public static final ShapeId ID = ShapeId.from("smithy.sql#indexes");
 
-    private static final String ENTRIES = "entries";
-
     private final List<IndexDefinition> entries;
 
     private IndexesTrait(Builder builder) {
         super(ID, builder.getSourceLocation());
-        this.entries = Collections.unmodifiableList(SmithyBuilder.requiredState(ENTRIES, builder.entries));
+        this.entries = Collections.unmodifiableList(SmithyBuilder.requiredState("entries", builder.entries));
         if (entries.isEmpty()) {
-            throw new SourceException("Invalid smithy.sql#indexes trait: entries must not be empty",
+            throw new SourceException("Invalid smithy.sql#indexes trait: at least one index entry is required",
                     getSourceLocation());
         }
     }
@@ -53,19 +50,15 @@ public final class IndexesTrait extends AbstractTrait implements ToSmithyBuilder
 
     @Override
     protected Node createNode() {
-        return Node.objectNodeBuilder()
-                .sourceLocation(getSourceLocation())
-                .withMember(ENTRIES,
-                        Node.fromNodes(entries.stream()
-                                .map(entry -> {
-                                    ObjectNode.Builder entryBuilder = Node.objectNodeBuilder()
-                                            .withMember("columns", Node.fromStrings(entry.getColumns()))
-                                            .withMember("unique", entry.isUnique());
-                                    entry.getName().ifPresent(name -> entryBuilder.withMember("name", name));
-                                    return entryBuilder.build();
-                                })
-                                .collect(Collectors.toList())))
-                .build();
+        return Node.fromNodes(entries.stream()
+                .map(entry -> {
+                    ObjectNode.Builder entryBuilder = Node.objectNodeBuilder()
+                            .withMember("columns", Node.fromStrings(entry.getColumns()))
+                            .withMember("unique", entry.isUnique());
+                    entry.getName().ifPresent(name -> entryBuilder.withMember("name", name));
+                    return entryBuilder.build();
+                })
+                .collect(Collectors.toList()));
     }
 
     @Override
@@ -93,9 +86,8 @@ public final class IndexesTrait extends AbstractTrait implements ToSmithyBuilder
 
         public Builder fromNode(Node node) {
             sourceLocation(node);
-            ObjectNode objectNode = node.expectObjectNode();
-            ArrayNode entriesNode = objectNode.expectArrayMember(ENTRIES);
-            entries(entriesNode.getElements()
+            entries(node.expectArrayNode()
+                    .getElements()
                     .stream()
                     .map(IndexDefinition::fromNode)
                     .collect(Collectors.toList()));

@@ -269,7 +269,7 @@ Summary
 Trait selector
     ``structure``
 Value type
-    ``map`` with a required ``entries`` list
+    ``list`` of index entries
 
 Each entry supports the following members:
 
@@ -299,7 +299,7 @@ Each entry supports the following members:
     use smithy.sql#indexes
 
     @table(name: "customers")
-    @indexes(entries: [{ columns: ["emailAddress"], unique: true }])
+    @indexes([{ columns: ["emailAddress"], unique: true }])
     structure Customer {
         @required
         id: Id
