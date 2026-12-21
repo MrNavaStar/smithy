@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$other: Foreign key references table `nope`, which does not match the table name of any `@table` shape | SqlSchema

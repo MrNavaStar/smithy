@@ -1,0 +1,1 @@
+[ERROR] smithy.example#UpsertThing: CRUD mode `upsert` requires required table member `name` to be present in the input of operation `smithy.example#UpsertThing` or have a `serverDefault` | SqlSchema

@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$t: Member `t` targets tabled shape `smithy.example#Other`; members of a `@table` shape must not target other tabled shapes (use the `references` trait for foreign keys) | SqlSchema

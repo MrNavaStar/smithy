@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Widget$address: Column name `bad prefix` from the `column` trait on member `address` is not a valid SQL identifier: expected ^[a-z_][a-z0-9_]*$ | SqlSchema

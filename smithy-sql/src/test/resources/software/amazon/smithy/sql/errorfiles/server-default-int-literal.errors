@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$count: Default value `abc` is not a valid integer | SqlSchema

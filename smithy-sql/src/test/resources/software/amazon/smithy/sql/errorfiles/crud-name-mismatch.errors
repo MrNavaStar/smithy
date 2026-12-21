@@ -1,0 +1,1 @@
+[ERROR] smithy.example#GetThing: The `crud` trait names table `others`, but the output shape's `table` trait names table `things` | SqlSchema

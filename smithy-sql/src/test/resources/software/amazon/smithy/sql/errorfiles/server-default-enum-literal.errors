@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$yn: Default value `maybe` is not one of the enum values: [yes, no] | SqlSchema

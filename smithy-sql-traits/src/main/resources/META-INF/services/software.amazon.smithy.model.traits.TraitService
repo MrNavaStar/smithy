@@ -1,0 +1,6 @@
+software.amazon.smithy.sql.traits.TableTrait$Provider
+software.amazon.smithy.sql.traits.ColumnTrait$Provider
+software.amazon.smithy.sql.traits.ReferencesTrait$Provider
+software.amazon.smithy.sql.traits.IndexesTrait$Provider
+software.amazon.smithy.sql.traits.CrudTrait$Provider
+software.amazon.smithy.sql.traits.ServerDefaultTrait$Provider

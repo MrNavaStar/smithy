@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Y$z: Member `z` targets structure `smithy.example#X`, which is already being flattened; recursive flattening is not supported | SqlSchema

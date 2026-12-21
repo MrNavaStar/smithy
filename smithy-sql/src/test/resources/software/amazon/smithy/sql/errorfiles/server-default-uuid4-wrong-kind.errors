@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$id: Computed default `uuid4` can only be applied to members that map to UUID columns, but member `id` maps to `STRING` | SqlSchema

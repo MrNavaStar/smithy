@@ -1,0 +1,1 @@
+[ERROR] smithy.example#NotTabled$createdAt: The `serverDefault` trait can only be applied to members of shapes with the `table` trait | SqlSchema

@@ -1,0 +1,2 @@
+[ERROR] smithy.example#GetThing: Input member `other` of operation `smithy.example#GetThing` does not correspond to a member of tabled shape `smithy.example#Thing` | SqlSchema
+[ERROR] smithy.example#GetThing: CRUD mode `get` requires the input of operation `smithy.example#GetThing` to cover the primary key member `id` | SqlSchema

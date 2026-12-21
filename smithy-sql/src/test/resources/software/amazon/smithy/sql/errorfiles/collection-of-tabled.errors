@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$items: Member `items` is a collection whose member targets tabled shape `smithy.example#Other`; collections of tabled shapes cannot be mapped to SQL columns | SqlSchema

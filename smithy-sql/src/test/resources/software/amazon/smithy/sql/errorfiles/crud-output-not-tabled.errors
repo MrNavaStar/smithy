@@ -1,0 +1,1 @@
+[ERROR] smithy.example#CreateThing: The output shape `smithy.example#Thing` of operation `smithy.example#CreateThing` must have the `table` trait | SqlSchema

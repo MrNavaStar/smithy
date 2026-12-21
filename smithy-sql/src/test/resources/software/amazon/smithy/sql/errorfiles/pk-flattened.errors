@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$loc: Primary key member `loc` expands to multiple columns; primary key members must each map to exactly one column | SqlSchema

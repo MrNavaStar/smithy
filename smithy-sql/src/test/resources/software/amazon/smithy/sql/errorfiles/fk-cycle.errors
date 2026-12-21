@@ -1,0 +1,1 @@
+[ERROR] smithy.example#B: Foreign key cycle detected: as -> bs -> as | SqlSchema

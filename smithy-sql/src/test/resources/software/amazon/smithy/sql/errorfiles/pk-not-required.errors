@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$id: Primary key member `id` must be @required because primary key columns are NOT NULL | SqlSchema

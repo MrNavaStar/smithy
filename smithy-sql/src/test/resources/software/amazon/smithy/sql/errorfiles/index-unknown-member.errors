@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing: Index column member `nope` is not a member of shape `smithy.example#Thing` | SqlSchema

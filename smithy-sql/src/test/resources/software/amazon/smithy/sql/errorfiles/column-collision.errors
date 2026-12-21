@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$b: Column name `x` is used by both member `a` and member `b`; column names must be unique within a table | SqlSchema

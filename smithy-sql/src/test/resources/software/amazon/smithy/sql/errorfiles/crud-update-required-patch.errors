@@ -1,0 +1,1 @@
+[ERROR] smithy.example#UpdateThing: CRUD mode `update` can only patch optional members, but input member `fullName` of operation `smithy.example#UpdateThing` is @required | SqlSchema

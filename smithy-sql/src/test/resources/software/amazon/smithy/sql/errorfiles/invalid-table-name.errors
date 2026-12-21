@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Customer: Table name `customers; DROP TABLE customers` is not a valid SQL identifier: expected ^[a-z_][a-z0-9_]*$ | SqlSchema

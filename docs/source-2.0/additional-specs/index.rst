@@ -15,6 +15,7 @@ start with ``smithy.*`` where "*" is anything other than ``api``.
     http-protocol-compliance-tests
     event-stream-protocol-compliance-tests
     smoke-tests
+    sql-traits
     waiters
     jmespath-data-model
     mqtt

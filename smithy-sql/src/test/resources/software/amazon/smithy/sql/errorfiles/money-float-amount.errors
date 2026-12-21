@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Money$amount: Money `amount` must be an integer or long in minor units, but targets `smithy.api#Float`; floats are not allowed | SqlSchema

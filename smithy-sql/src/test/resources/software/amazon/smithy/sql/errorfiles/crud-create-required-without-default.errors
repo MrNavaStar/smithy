@@ -1,0 +1,1 @@
+[ERROR] smithy.example#CreateThing: CRUD mode `create` requires required table member `name` to be present in the input of operation `smithy.example#CreateThing` or have a `serverDefault` | SqlSchema

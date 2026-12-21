@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing$u: Member `u` targets union `smithy.example#ThingUnion`, which cannot be mapped to a SQL column | SqlSchema

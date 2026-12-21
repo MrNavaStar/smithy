@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Thing: Primary key member `nope` is not a member of shape `smithy.example#Thing` | SqlSchema
