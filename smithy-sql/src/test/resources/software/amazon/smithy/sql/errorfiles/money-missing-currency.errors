@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Price: A `@money` structure must have a `currency` member | SqlSchema

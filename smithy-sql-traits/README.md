@@ -7,6 +7,7 @@ persistence mappings directly in a Smithy model:
 |---|---|---|
 | `smithy.sql#table` | structure | Marks a structure as a persisted entity and names its table |
 | `smithy.sql#column` | structure member | Column name / SQL type overrides |
+| `smithy.sql#money` | structure | Monetary value object: amount as integer minor units, currency as ISO 4217 code |
 | `smithy.sql#references` | structure member | Foreign key to another tabled shape |
 | `smithy.sql#indexes` | structure | Secondary index declarations |
 | `smithy.sql#crud` | operation | Mechanically pluggable CRUD against a tabled shape |
