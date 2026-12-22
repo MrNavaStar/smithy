@@ -19,6 +19,8 @@ namespace smithy.sql
 ///   prefixed columns (e.g., a `total: Money` member produces `total_amount`
 ///   and `total_currency` columns).
 /// * Members that target enums produce constrained text columns.
+/// * Secondary indexes are declared by the `indexes` member of this trait,
+///   since indexes cannot exist without a table.
 ///
 /// Every member of the shape must be mappable to a column. Members that target
 /// tabled shapes, unions, or other unsupported shapes are model errors.
@@ -43,6 +45,15 @@ structure table {
     /// member named `id`; if the shape has no `id` member, the model is
     /// invalid.
     primaryKeys: StringList
+
+    /// Secondary index declarations for the table.
+    ///
+    /// Each entry names the members that form the index, in order. A unique
+    /// index doubles as the deduplication invariant for the columns it covers;
+    /// generators rely on it to make upsert-style operations well-defined.
+    /// Indexes cannot exist without a table, so they are declared here rather
+    /// than as a standalone trait.
+    indexes: IndexEntryList
 }
 
 /// Overrides how a member of a `@smithy.sql#table` shape maps to a column.
@@ -82,19 +93,14 @@ structure references {
     onDelete: OnDelete
 }
 
-/// Declares secondary indexes on a `@smithy.sql#table` shape.
-///
-/// The trait value is a list of index entries; each entry names the members
-/// that form the index, in order.
-///
-/// A unique index doubles as the deduplication invariant for the columns it
-/// covers; generators rely on it to make upsert-style operations well-defined.
-@trait(selector: "structure")
-list indexes {
+/// The list of index entries declared by the `indexes` member of
+/// `@smithy.sql#table`.
+@private
+list IndexEntryList {
     member: IndexEntry
 }
 
-/// One index declaration within `@smithy.sql#indexes`.
+/// One index declaration within the `indexes` member of `@smithy.sql#table`.
 @private
 structure IndexEntry {
     /// The name of the index. Defaults to a name derived from the table name
@@ -111,8 +117,7 @@ structure IndexEntry {
     unique: Boolean
 }
 
-/// The list member type used by `@smithy.sql#table` and
-/// `@smithy.sql#indexes` to name shape members.
+/// The list member type used by `@smithy.sql#table` to name shape members.
 @private
 list StringList {
     member: String

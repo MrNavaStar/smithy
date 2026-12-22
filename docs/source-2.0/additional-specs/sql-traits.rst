@@ -110,6 +110,34 @@ members are supported:
       - The names of the structure members that form the primary key. Each
         entry must be a member of the shape, must be ``@required``, and must
         expand to exactly one column. Defaults to the member named ``id``.
+    * - indexes
+      - ``list`` of index entries
+      - Secondary index declarations for the table. Indexes cannot exist
+        without a table, so they are declared here rather than as a
+        standalone trait.
+
+Each ``indexes`` entry supports the following members:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 15 15 70
+
+    * - Property
+      - Type
+      - Description
+    * - name
+      - ``string``
+      - The name of the index. Defaults to a name derived from the table name
+        and the indexed columns (e.g., ``customers_email_idx``).
+    * - columns
+      - ``list`` of ``string``
+      - **Required.** The names of the members that form the index, in order.
+        Each entry must be a member of the shape that expands to exactly one
+        column.
+    * - unique
+      - ``boolean``
+      - Whether the index enforces uniqueness. A unique index doubles as the
+        deduplication invariant for the columns it covers.
 
 .. code-block:: smithy
 
@@ -122,6 +150,20 @@ members are supported:
 
         @required
         name: String
+    }
+
+.. code-block:: smithy
+
+    @table(
+        name: "customers"
+        indexes: [{ columns: ["emailAddress"], unique: true }]
+    )
+    structure Customer {
+        @required
+        id: Id
+
+        @length(min: 3, max: 254)
+        emailAddress: String
     }
 
 Composite primary keys are supported by listing multiple member names:
@@ -249,58 +291,6 @@ The ``OnDelete`` enum has the following values:
 
         @references(table: "restaurants", onDelete: "setNull")
         favoriteRestaurant: Id
-    }
-
-.. smithy-trait:: smithy.sql#indexes
-    :package: smithy-sql-traits
-.. _smithy-sql-indexes-trait:
-
--------------------
-``indexes`` trait
--------------------
-
-Summary
-    Declares secondary indexes on a tabled shape.
-Trait selector
-    ``structure``
-Value type
-    ``list`` of index entries
-
-Each entry supports the following members:
-
-.. list-table::
-    :header-rows: 1
-    :widths: 15 15 70
-
-    * - Property
-      - Type
-      - Description
-    * - name
-      - ``string``
-      - The name of the index. Defaults to a name derived from the table name
-        and the indexed columns (e.g., ``customers_email_idx``).
-    * - columns
-      - ``list`` of ``string``
-      - **Required.** The names of the members that form the index, in order.
-        Each entry must be a member of the shape that expands to exactly one
-        column.
-    * - unique
-      - ``boolean``
-      - Whether the index enforces uniqueness. A unique index doubles as the
-        deduplication invariant for the columns it covers.
-
-.. code-block:: smithy
-
-    use smithy.sql#indexes
-
-    @table(name: "customers")
-    @indexes([{ columns: ["emailAddress"], unique: true }])
-    structure Customer {
-        @required
-        id: Id
-
-        @length(min: 3, max: 254)
-        emailAddress: String
     }
 
 .. smithy-trait:: smithy.sql#crud

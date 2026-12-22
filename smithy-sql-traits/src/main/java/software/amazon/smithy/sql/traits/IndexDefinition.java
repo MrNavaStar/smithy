@@ -15,9 +15,9 @@ import software.amazon.smithy.model.node.ObjectNode;
 import software.amazon.smithy.utils.SmithyBuilder;
 
 /**
- * One index declaration within a {@code smithy.sql#indexes} trait value. This
- * is the Java representation of the private {@code smithy.sql#IndexEntry}
- * shape; it is not a trait itself.
+ * One index declaration within the {@code indexes} member of a
+ * {@code smithy.sql#table} trait value. This is the Java representation of the
+ * private {@code smithy.sql#IndexEntry} shape; it is not a trait itself.
  */
 public final class IndexDefinition {
     private final Optional<String> name;
@@ -28,7 +28,7 @@ public final class IndexDefinition {
         this.name = Optional.ofNullable(builder.name);
         this.columns = Collections.unmodifiableList(SmithyBuilder.requiredState("columns", builder.columns));
         if (columns.isEmpty()) {
-            throw new SourceException("Invalid smithy.sql#indexes trait: an index entry must name at least one "
+            throw new SourceException("Invalid smithy.sql#table trait: an index entry must name at least one "
                     + "member in its columns", SourceLocation.NONE);
         }
         this.unique = builder.unique;

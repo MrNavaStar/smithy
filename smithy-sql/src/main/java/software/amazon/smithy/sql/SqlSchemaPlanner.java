@@ -40,7 +40,7 @@ import software.amazon.smithy.sql.traits.ColumnTrait;
 import software.amazon.smithy.sql.traits.CrudMode;
 import software.amazon.smithy.sql.traits.CrudTrait;
 import software.amazon.smithy.sql.traits.IndexDefinition;
-import software.amazon.smithy.sql.traits.IndexesTrait;
+
 import software.amazon.smithy.sql.traits.OnDelete;
 import software.amazon.smithy.sql.traits.ReferencesTrait;
 import software.amazon.smithy.sql.traits.ServerDefaultTrait;
@@ -827,12 +827,8 @@ public final class SqlSchemaPlanner {
             TablePlan plan,
             List<SqlSchemaIssue> issues
     ) {
-        Optional<IndexesTrait> indexesTrait = shape.getTrait(IndexesTrait.class);
-        if (!indexesTrait.isPresent()) {
-            return;
-        }
         Set<String> indexNames = new HashSet<>();
-        for (IndexDefinition entry : indexesTrait.get().getEntries()) {
+        for (IndexDefinition entry : tableTrait.getIndexes()) {
             List<String> columnNames = new ArrayList<>();
             boolean valid = true;
             for (String memberName : entry.getColumns()) {

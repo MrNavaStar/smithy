@@ -31,10 +31,12 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
     private static final String NAME = "name";
     private static final String SCHEMA = "schema";
     private static final String PRIMARY_KEYS = "primaryKeys";
+    private static final String INDEXES = "indexes";
 
     private final String name;
     private final Optional<String> schema;
     private final List<String> primaryKeys;
+    private final List<IndexDefinition> indexes;
 
     private TableTrait(Builder builder) {
         super(ID, builder.getSourceLocation());
@@ -53,9 +55,17 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
                     "Invalid smithy.sql#table trait: primaryKeys must name at least one member",
                     getSourceLocation());
         }
+        if (builder.indexes != null && builder.indexes.isEmpty()) {
+            throw new SourceException(
+                    "Invalid smithy.sql#table trait: indexes must declare at least one index entry",
+                    getSourceLocation());
+        }
         this.primaryKeys = builder.primaryKeys == null
                 ? Collections.singletonList("id")
                 : Collections.unmodifiableList(builder.primaryKeys);
+        this.indexes = builder.indexes == null
+                ? Collections.emptyList()
+                : Collections.unmodifiableList(builder.indexes);
     }
 
     /**
@@ -87,6 +97,14 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
         return primaryKeys;
     }
 
+    /**
+     * @return Returns the secondary index declarations, in declaration order.
+     *     Empty when the trait does not declare any indexes.
+     */
+    public List<IndexDefinition> getIndexes() {
+        return indexes;
+    }
+
     @Override
     protected Node createNode() {
         ObjectNode.Builder builder = Node.objectNodeBuilder()
@@ -94,6 +112,18 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
                 .withMember(NAME, name);
         schema.ifPresent(value -> builder.withMember(SCHEMA, value));
         builder.withMember(PRIMARY_KEYS, Node.fromStrings(primaryKeys));
+        if (!indexes.isEmpty()) {
+            builder.withMember(INDEXES,
+                    Node.fromNodes(indexes.stream()
+                            .map(entry -> {
+                                ObjectNode.Builder entryBuilder = Node.objectNodeBuilder()
+                                        .withMember("columns", Node.fromStrings(entry.getColumns()))
+                                        .withMember("unique", entry.isUnique());
+                                entry.getName().ifPresent(indexName -> entryBuilder.withMember("name", indexName));
+                                return entryBuilder.build();
+                            })
+                            .collect(Collectors.toList())));
+        }
         return builder.build();
     }
 
@@ -102,7 +132,8 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
         return builder()
                 .name(name)
                 .schema(schema.orElse(null))
-                .primaryKeys(primaryKeys);
+                .primaryKeys(primaryKeys)
+                .indexes(indexes);
     }
 
     /**
@@ -112,6 +143,7 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
         private String name;
         private String schema;
         private List<String> primaryKeys;
+        private List<IndexDefinition> indexes;
 
         private Builder() {}
 
@@ -135,6 +167,11 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
             return this;
         }
 
+        public Builder indexes(List<IndexDefinition> indexes) {
+            this.indexes = indexes;
+            return this;
+        }
+
         public Builder fromNode(Node node) {
             sourceLocation(node);
             ObjectNode objectNode = node.expectObjectNode();
@@ -145,6 +182,12 @@ public final class TableTrait extends AbstractTrait implements ToSmithyBuilder<T
                             array.getElements()
                                     .stream()
                                     .map(element -> element.expectStringNode().getValue())
+                                    .collect(Collectors.toList())));
+            objectNode.getArrayMember(INDEXES)
+                    .ifPresent(array -> indexes(
+                            array.getElements()
+                                    .stream()
+                                    .map(IndexDefinition::fromNode)
                                     .collect(Collectors.toList())));
             return this;
         }

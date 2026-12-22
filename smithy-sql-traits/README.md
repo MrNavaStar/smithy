@@ -5,10 +5,9 @@ persistence mappings directly in a Smithy model:
 
 | Trait | Target | Purpose |
 |---|---|---|
-| `smithy.sql#table` | structure | Marks a structure as a persisted entity and names its table |
+| `smithy.sql#table` | structure | Marks a structure as a persisted entity, names its table, and declares its indexes |
 | `smithy.sql#column` | structure member | Column name / SQL type overrides |
 | `smithy.sql#references` | structure member | Foreign key to another tabled shape |
-| `smithy.sql#indexes` | structure | Secondary index declarations |
 | `smithy.sql#crud` | operation | Mechanically pluggable CRUD against a tabled shape |
 | `smithy.sql#serverDefault` | structure member | Server-side default applied when input omits a member |
 

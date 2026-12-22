@@ -35,6 +35,7 @@ public class TableTraitTest {
         assertThat(tableTrait.getName(), equalTo("things"));
         assertThat(tableTrait.getSchema().isPresent(), is(false));
         assertThat(tableTrait.getPrimaryKeys(), contains("id"));
+        assertThat(tableTrait.getIndexes().isEmpty(), is(true));
     }
 
     @Test
@@ -46,6 +47,45 @@ public class TableTraitTest {
         assertThat(tableTrait.getName(), equalTo("things"));
         assertThat(tableTrait.getSchema().get(), equalTo("app"));
         assertThat(tableTrait.getPrimaryKeys(), contains("id", "version"));
+    }
+
+    @Test
+    public void loadsIndexes() {
+        TraitFactory factory = TraitFactory.createServiceFactory();
+        Node node = Node.parse("{\"name\": \"things\", \"indexes\": ["
+                + "{\"columns\": [\"email\"], \"unique\": true},"
+                + "{\"name\": \"things_name_idx\", \"columns\": [\"name\"]}"
+                + "]}");
+        TableTrait tableTrait = (TableTrait) factory.createTrait(TableTrait.ID, TARGET, node).get();
+
+        assertThat(tableTrait.getIndexes().size(), equalTo(2));
+
+        IndexDefinition first = tableTrait.getIndexes().get(0);
+        assertThat(first.getName().isPresent(), is(false));
+        assertThat(first.getColumns(), contains("email"));
+        assertThat(first.isUnique(), is(true));
+
+        IndexDefinition second = tableTrait.getIndexes().get(1);
+        assertThat(second.getName().get(), equalTo("things_name_idx"));
+        assertThat(second.getColumns(), contains("name"));
+        assertThat(second.isUnique(), is(false));
+    }
+
+    @Test
+    public void rejectsEmptyEntries() {
+        TraitFactory factory = TraitFactory.createServiceFactory();
+        assertThrows(SourceException.class,
+                () -> factory
+                        .createTrait(TableTrait.ID, TARGET, Node.parse("{\"name\": \"things\", \"indexes\": []}")));
+    }
+
+    @Test
+    public void rejectsEntryWithoutColumns() {
+        TraitFactory factory = TraitFactory.createServiceFactory();
+        assertThrows(RuntimeException.class,
+                () -> factory.createTrait(TableTrait.ID,
+                        TARGET,
+                        Node.parse("{\"name\": \"things\", \"indexes\": [{\"unique\": true}]}")));
     }
 
     @Test
@@ -69,6 +109,11 @@ public class TableTraitTest {
                 .name("things")
                 .schema("app")
                 .primaryKeys(Arrays.asList("id", "version"))
+                .indexes(Arrays.asList(IndexDefinition.builder()
+                        .name("email_idx")
+                        .columns(Arrays.asList("email"))
+                        .unique(true)
+                        .build()))
                 .build();
 
         Node node = trait.toNode();
@@ -76,6 +121,10 @@ public class TableTraitTest {
         assertThat(deserialized.getName(), equalTo(trait.getName()));
         assertThat(deserialized.getSchema(), equalTo(trait.getSchema()));
         assertThat(deserialized.getPrimaryKeys(), equalTo(trait.getPrimaryKeys()));
+        assertThat(deserialized.getIndexes().size(), equalTo(1));
+        assertThat(deserialized.getIndexes().get(0).getName().get(), equalTo("email_idx"));
+        assertThat(deserialized.getIndexes().get(0).getColumns(), contains("email"));
+        assertThat(deserialized.getIndexes().get(0).isUnique(), is(true));
     }
 
     @Test

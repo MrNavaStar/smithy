@@ -35,10 +35,9 @@ validate it at build time, and emit deterministic artifacts.
 Two new modules, plus a test corpus:
 
 * **`smithy-sql-traits`** — the trait definitions (`@smithy.sql#table`,
-  `@smithy.sql#column`, `@smithy.sql#references`, `@smithy.sql#indexes`,
-  `@smithy.sql#crud`, `@smithy.sql#serverDefault`, and the `CrudMode` /
-  `OnDelete` enums) plus their Java trait classes. Definitions only; no
-  validation logic lives here.
+  `@smithy.sql#column`, `@smithy.sql#references`, `@smithy.sql#crud`,
+  `@smithy.sql#serverDefault`, and the `CrudMode` / `OnDelete` enums) plus
+  their Java trait classes. Definitions only; no validation logic lives here.
 * **`smithy-sql`** — the projection model (`SqlSchema`, `SqlTable`,
   `SqlColumn`, `SqlForeignKey`, `SqlIndex`, `SqlCrudOperation`), the planner
   (`SqlSchemaPlanner`), the model validator (`SqlModelValidator`, event id
@@ -69,12 +68,12 @@ projection and DDL that any generator can consume.
 
 ### Traits
 
-`@smithy.sql#table` (structure) marks a shape as a persisted entity and names
-the table; `@smithy.sql#column` (structure > member) overrides a member's
-column name or SQL type; `@smithy.sql#references` (structure > member)
-declares a foreign key; `@smithy.sql#indexes` (structure) declares secondary
-indexes;
-`@smithy.sql#crud` (operation) declares CRUD semantics;
+`@smithy.sql#table` (structure) marks a shape as a persisted entity, names
+the table, and declares the table's secondary indexes through its `indexes`
+member — indexes cannot exist without a table, so they are not a standalone
+trait; `@smithy.sql#column` (structure > member) overrides a member's column
+name or SQL type; `@smithy.sql#references` (structure > member) declares a
+foreign key; `@smithy.sql#crud` (operation) declares CRUD semantics;
 `@smithy.sql#serverDefault` (structure > member) declares server-side defaults.
 
 The trait named `serverDefault` rather than `default` to avoid colliding with
