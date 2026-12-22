@@ -1,29 +1,29 @@
 CREATE TABLE restaurants (
-    id char(36) NOT NULL,
+    id char(36) NOT NULL DEFAULT (UUID_v4()),
     name varchar(255) NOT NULL,
     address_city varchar(255) NOT NULL,
     address_state varchar(2) NOT NULL,
     max_capacity smallint NOT NULL,
     opened_at datetime,
     amenities json,
-    created_at datetime,
+    created_at datetime DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT restaurants_pkey PRIMARY KEY (id)
 );
 CREATE TABLE customers (
-    id char(36) NOT NULL,
+    id char(36) NOT NULL DEFAULT (UUID_v4()),
     full_name varchar(255) NOT NULL,
     email varchar(255),
     home_restaurant char(36) NOT NULL,
     membership_tier varchar(255),
     favorite_restaurant char(36),
-    created_at datetime,
+    created_at datetime DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT customers_pkey PRIMARY KEY (id),
     CONSTRAINT customers_membership_tier_check CHECK (membership_tier IN ('bronze', 'silver', 'gold')),
     CONSTRAINT customers_home_restaurant_fkey FOREIGN KEY (home_restaurant) REFERENCES restaurants (id) ON DELETE RESTRICT,
     CONSTRAINT customers_favorite_restaurant_fkey FOREIGN KEY (favorite_restaurant) REFERENCES restaurants (id) ON DELETE SET NULL
 );
 CREATE TABLE menus (
-    id char(36) NOT NULL,
+    id char(36) NOT NULL DEFAULT (UUID_v4()),
     restaurant char(36) NOT NULL,
     name varchar(255) NOT NULL,
     item_count int NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE menus (
     CONSTRAINT menus_restaurant_fkey FOREIGN KEY (restaurant) REFERENCES restaurants (id) ON DELETE RESTRICT
 );
 CREATE TABLE menu_items (
-    id char(36) NOT NULL,
+    id char(36) NOT NULL DEFAULT (UUID_v4()),
     menu char(36) NOT NULL,
     available_from datetime NOT NULL,
     available_until datetime NOT NULL,

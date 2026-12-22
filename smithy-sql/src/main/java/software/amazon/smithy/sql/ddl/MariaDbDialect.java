@@ -13,23 +13,27 @@ import software.amazon.smithy.sql.SqlNaming;
 import software.amazon.smithy.sql.ValueKind;
 
 /**
- * The MySQL dialect.
+ * The MariaDB dialect.
  *
- * <p>MySQL has no native UUID or boolean type, so UUIDs are stored as
+ * <p>MariaDB has no native UUID or boolean type, so UUIDs are stored as
  * {@code CHAR(36)} and booleans as {@code BOOLEAN} (an alias for
  * {@code TINYINT(1)}); boolean {@code DEFAULT} literals are therefore
  * rendered as {@code 1} and {@code 0}. Timestamps use {@code DATETIME}
  * rather than {@code TIMESTAMP} to avoid the 2038Limit and session time
  * zone conversions.
  *
+ * <p>Computed defaults rely on MariaDB 11.7+ features: {@code UUID_v4()}
+ * for {@code uuid4} (expression defaults must be parenthesised) and the
+ * {@code CURRENT_TIMESTAMP} keyword for {@code now}.
+ *
  * <p>Identifiers are quoted with backticks only when required: reserved
  * words or identifiers outside the unquoted-identifier pattern.
  */
-public final class MySqlDialect implements SqlDialect {
-    public static final String NAME = "mysql";
+public final class MariaDbDialect implements SqlDialect {
+    public static final String NAME = "mariadb";
 
     /**
-     * MySQL 8.0 reserved words that must be quoted when used as identifiers.
+     * MariaDB reserved words that must be quoted when used as identifiers.
      * Reserved words are matched case-insensitively.
      */
     private static final Set<String> RESERVED_WORDS = new HashSet<>(Arrays.asList(
@@ -328,10 +332,26 @@ public final class MySqlDialect implements SqlDialect {
     @Override
     public String defaultLiteral(SqlColumn column) {
         // BOOLEAN is an alias for TINYINT(1); render its defaults as the
-        // integer literals every MySQL version accepts unambiguously.
+        // integer literals every MariaDB version accepts unambiguously.
         if (column.getKind() == ValueKind.BOOLEAN) {
             return "true".equalsIgnoreCase(column.getDefaultLiteral().get()) ? "1" : "0";
         }
         return SqlDialect.super.defaultLiteral(column);
+    }
+
+    @Override
+    public String computedDefaultExpression(SqlColumn column) {
+        switch (column.getComputedDefault().get()) {
+            case "uuid4":
+                // UUID_v4() is available from MariaDB 11.7 and returns the
+                // canonical lowercase hyphenated form; expression defaults
+                // must be parenthesised.
+                return "(UUID_v4())";
+            case "now":
+                // Keyword default; no parentheses.
+                return "CURRENT_TIMESTAMP";
+            default:
+                throw new IllegalStateException("Unknown computed default: " + column.getComputedDefault().get());
+        }
     }
 }

@@ -224,4 +224,30 @@ public final class SqliteDialect implements SqlDialect {
                 throw new IllegalStateException("Unknown value kind: " + column.getKind());
         }
     }
+
+    @Override
+    public String computedDefaultExpression(SqlColumn column) {
+        switch (column.getComputedDefault().get()) {
+            case "uuid4":
+                // SQLite has no UUID function; assemble a v4-shaped UUID from
+                // randomblob() with the fixed nibbles and variant bits burned
+                // in. Expression defaults require parentheses and SQLite
+                // 3.31+; the expression is re-evaluated for every insert.
+                return "("
+                        + "lower(hex(randomblob(4))) || '-'"
+                        + " || lower(hex(randomblob(2))) || '-4'"
+                        + " || substr(lower(hex(randomblob(2))), 2)"
+                        + " || '-'"
+                        + " || substr('89ab', abs(random()) % 4 + 1, 1)"
+                        + " || substr(lower(hex(randomblob(2))), 2)"
+                        + " || '-'"
+                        + " || lower(hex(randomblob(6)))"
+                        + ")";
+            case "now":
+                // Keyword default; second-precision UTC text, no parentheses.
+                return "CURRENT_TIMESTAMP";
+            default:
+                throw new IllegalStateException("Unknown computed default: " + column.getComputedDefault().get());
+        }
+    }
 }

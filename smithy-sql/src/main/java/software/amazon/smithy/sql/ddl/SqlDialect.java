@@ -72,4 +72,16 @@ public interface SqlDialect {
         }
         return "'" + value.replace("'", "''") + "'";
     }
+
+    /**
+     * Renders the {@code DEFAULT} expression for a computed server default
+     * ({@code uuid4} or {@code now}). The returned text is appended after the
+     * {@code DEFAULT} keyword in the column definition. Dialects that require
+     * parenthesised expression defaults, or that spell the timestamp default as
+     * a bare keyword, fold that punctuation into the returned text.
+     *
+     * @param column The column whose computed default to render.
+     * @return Returns the expression text for the {@code DEFAULT} clause.
+     */
+    String computedDefaultExpression(SqlColumn column);
 }

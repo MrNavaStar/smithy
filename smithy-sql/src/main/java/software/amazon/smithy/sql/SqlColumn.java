@@ -108,7 +108,7 @@ public final class SqlColumn implements ToNode {
     /**
      * @return Returns the literal {@code @smithy.sql#serverDefault} value, if
      *     set. Computed defaults ({@code uuid4}, {@code now}) are reported
-     *     separately and never emit a database DEFAULT clause.
+     *     separately via {@link #getComputedDefault()}.
      */
     public Optional<String> getDefaultLiteral() {
         return defaultLiteral;
@@ -116,8 +116,9 @@ public final class SqlColumn implements ToNode {
 
     /**
      * @return Returns the computed {@code @smithy.sql#serverDefault} value
-     *     ({@code uuid4} or {@code now}), if set. Computed defaults are
-     *     filled in by generated code rather than by the database.
+     *     ({@code uuid4} or {@code now}), if set. DDL emission renders a
+     *     dialect-specific {@code DEFAULT} expression so the database, not
+     *     generated code, fills the value on insert.
      */
     public Optional<String> getComputedDefault() {
         return computedDefault;

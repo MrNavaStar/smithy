@@ -1,29 +1,29 @@
 CREATE TABLE restaurants (
-    id text NOT NULL,
+    id text NOT NULL DEFAULT (lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6)))),
     name text NOT NULL,
     address_city text NOT NULL,
     address_state text NOT NULL,
     max_capacity smallint NOT NULL,
     opened_at text,
     amenities text,
-    created_at text,
+    created_at text DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT restaurants_pkey PRIMARY KEY (id)
 );
 CREATE TABLE customers (
-    id text NOT NULL,
+    id text NOT NULL DEFAULT (lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6)))),
     full_name text NOT NULL,
     email text,
     home_restaurant text NOT NULL,
     membership_tier text,
     favorite_restaurant text,
-    created_at text,
+    created_at text DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT customers_pkey PRIMARY KEY (id),
     CONSTRAINT customers_membership_tier_check CHECK (membership_tier IN ('bronze', 'silver', 'gold')),
     CONSTRAINT customers_home_restaurant_fkey FOREIGN KEY (home_restaurant) REFERENCES restaurants (id) ON DELETE RESTRICT,
     CONSTRAINT customers_favorite_restaurant_fkey FOREIGN KEY (favorite_restaurant) REFERENCES restaurants (id) ON DELETE SET NULL
 );
 CREATE TABLE menus (
-    id text NOT NULL,
+    id text NOT NULL DEFAULT (lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6)))),
     restaurant text NOT NULL,
     name text NOT NULL,
     item_count integer NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE menus (
     CONSTRAINT menus_restaurant_fkey FOREIGN KEY (restaurant) REFERENCES restaurants (id) ON DELETE RESTRICT
 );
 CREATE TABLE menu_items (
-    id text NOT NULL,
+    id text NOT NULL DEFAULT (lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6)))),
     menu text NOT NULL,
     available_from text NOT NULL,
     available_until text NOT NULL,

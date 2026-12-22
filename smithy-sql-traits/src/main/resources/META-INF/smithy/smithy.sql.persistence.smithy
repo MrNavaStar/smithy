@@ -197,7 +197,7 @@ structure crud {
 }
 
 /// Applies a server-side default to a member of a `@smithy.sql#table` shape:
-/// when a client omits the member, the server fills it in before persisting.
+/// when a client omits the member, the database fills it in at insert time.
 ///
 /// The `value` member is either:
 ///
@@ -210,9 +210,13 @@ structure crud {
 ///   target shape at build time (enum membership, integer/boolean parsing,
 ///   UUID format).
 ///
-/// Generators emit a SQL `DEFAULT` clause for literal defaults; computed
-/// defaults (`uuid4`, `now`) are filled by generated code and do not emit a
-/// database default.
+/// Generators emit a SQL `DEFAULT` clause for every kind of default: literal
+/// defaults emit the validated literal, and computed defaults (`uuid4`, `now`)
+/// emit a dialect-specific expression (for example PostgreSQL
+/// `gen_random_uuid()` / `now()`, SQLite `CURRENT_TIMESTAMP`, MariaDB
+/// `UUID_v4()` / `CURRENT_TIMESTAMP`). Generated code never fills computed
+/// defaults itself; it omits those columns from inserts and reads the value
+/// back from the row.
 @trait(selector: "structure > member")
 structure serverDefault {
     /// The default value: `uuid4`, `now`, or a literal validated against the

@@ -170,4 +170,18 @@ public final class PostgresDialect implements SqlDialect {
                 throw new IllegalStateException("Unknown value kind: " + column.getKind());
         }
     }
+
+    @Override
+    public String computedDefaultExpression(SqlColumn column) {
+        // gen_random_uuid() is built in since PostgreSQL 13; now() is the
+        // transaction-start timestamp, evaluated per row insert.
+        switch (column.getComputedDefault().get()) {
+            case "uuid4":
+                return "gen_random_uuid()";
+            case "now":
+                return "now()";
+            default:
+                throw new IllegalStateException("Unknown computed default: " + column.getComputedDefault().get());
+        }
+    }
 }

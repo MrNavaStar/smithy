@@ -34,9 +34,9 @@ public class SqlDdlEmitterTest {
     }
 
     @Test
-    public void emitsMySqlDdl() {
-        String expected = loadExpected("expected/bistro-ddl-mysql.sql");
-        assertEquals(expected, SqlDdlEmitter.emit(schema, new MySqlDialect()));
+    public void emitsMariaDbDdl() {
+        String expected = loadExpected("expected/bistro-ddl-mariadb.sql");
+        assertEquals(expected, SqlDdlEmitter.emit(schema, new MariaDbDialect()));
     }
 
     @Test
@@ -107,8 +107,8 @@ public class SqlDdlEmitterTest {
     }
 
     @Test
-    public void mapsValueKindsToMySqlTypes() {
-        MySqlDialect dialect = new MySqlDialect();
+    public void mapsValueKindsToMariaDbTypes() {
+        MariaDbDialect dialect = new MariaDbDialect();
         assertEquals("char(36)", dialect.columnType(column(ValueKind.UUID)));
         assertEquals("varchar(255)", dialect.columnType(column(ValueKind.STRING)));
         assertEquals("varchar(10)",
@@ -130,11 +130,11 @@ public class SqlDdlEmitterTest {
 
     @Test
     public void quotesWithDialectSpecificQuoteCharacters() {
-        // `user` is not reserved in MySQL or SQLite (the mysql.user system
+        // `user` is not reserved in MariaDB or SQLite (the mysql.user system
         // table is named `user` unquoted); `order` is reserved everywhere.
-        assertEquals("`order`", new MySqlDialect().quoteIdentifier("order"));
-        assertEquals("`Order`", new MySqlDialect().quoteIdentifier("Order"));
-        assertEquals("restaurants", new MySqlDialect().quoteIdentifier("restaurants"));
+        assertEquals("`order`", new MariaDbDialect().quoteIdentifier("order"));
+        assertEquals("`Order`", new MariaDbDialect().quoteIdentifier("Order"));
+        assertEquals("restaurants", new MariaDbDialect().quoteIdentifier("restaurants"));
 
         assertEquals("\"group\"", new SqliteDialect().quoteIdentifier("group"));
         assertEquals("\"select\"", new SqliteDialect().quoteIdentifier("select"));
@@ -149,11 +149,36 @@ public class SqlDdlEmitterTest {
                 .kind(ValueKind.BOOLEAN)
                 .defaultLiteral("true")
                 .build();
-        // Postgres and SQLite have boolean literals; MySQL renders 1/0 because
+        // Postgres and SQLite have boolean literals; MariaDB renders 1/0 because
         // BOOLEAN is an alias for TINYINT(1).
         assertEquals("true", new PostgresDialect().defaultLiteral(booleanColumn));
         assertEquals("true", new SqliteDialect().defaultLiteral(booleanColumn));
-        assertEquals("1", new MySqlDialect().defaultLiteral(booleanColumn));
+        assertEquals("1", new MariaDbDialect().defaultLiteral(booleanColumn));
+    }
+
+    @Test
+    public void rendersComputedDefaultsPerDialect() {
+        SqlColumn uuidColumn = SqlColumn.builder()
+                .name("id")
+                .memberName("id")
+                .kind(ValueKind.UUID)
+                .computedDefault("uuid4")
+                .build();
+        SqlColumn timestampColumn = SqlColumn.builder()
+                .name("created_at")
+                .memberName("createdAt")
+                .kind(ValueKind.TIMESTAMP)
+                .computedDefault("now")
+                .build();
+
+        assertEquals("gen_random_uuid()", new PostgresDialect().computedDefaultExpression(uuidColumn));
+        assertEquals("now()", new PostgresDialect().computedDefaultExpression(timestampColumn));
+
+        assertEquals("CURRENT_TIMESTAMP", new SqliteDialect().computedDefaultExpression(timestampColumn));
+        assertTrue(new SqliteDialect().computedDefaultExpression(uuidColumn).startsWith("("));
+
+        assertEquals("(UUID_v4())", new MariaDbDialect().computedDefaultExpression(uuidColumn));
+        assertEquals("CURRENT_TIMESTAMP", new MariaDbDialect().computedDefaultExpression(timestampColumn));
     }
 
     private static SqlColumn column(ValueKind kind) {

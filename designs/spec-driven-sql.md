@@ -41,7 +41,7 @@ Two new modules, plus a test corpus:
 * **`smithy-sql`** — the projection model (`SqlSchema`, `SqlTable`,
   `SqlColumn`, `SqlForeignKey`, `SqlIndex`, `SqlCrudOperation`), the planner
   (`SqlSchemaPlanner`), the model validator (`SqlModelValidator`, event id
-  `SqlSchema`), the dialect-driven DDL emitter (PostgreSQL, SQLite, MySQL),
+  `SqlSchema`), the dialect-driven DDL emitter (PostgreSQL, SQLite, MariaDB),
 and the `sqlSchema` smithy-build
   plugin.
 * **`smithy-sql-test-model`** — a `com.example.bistro` model corpus that
@@ -119,7 +119,12 @@ the prelude's `smithy.api#default` trait, which serves a different purpose
 UUID columns; `now` — only on timestamp columns) or a literal validated per
 kind at build time (enum membership, integer/boolean parsing, UUID format,
 timestamp parsing, JSON parsing; BLOB literals are errors). DDL emits a
-`DEFAULT` clause only for literals; computed defaults are server-fill only.
+`DEFAULT` clause for every kind of default: literals emit the validated
+literal, and computed defaults emit a dialect-specific expression (PostgreSQL
+`gen_random_uuid()` / `now()`, SQLite a `randomblob()`-based UUID expression /
+`CURRENT_TIMESTAMP`, MariaDB `UUID_v4()` / `CURRENT_TIMESTAMP`). The database
+fills computed defaults at insert time; generated code never fills them
+itself.
 The trait may only be applied to members of `@table` shapes — a placement check
 performed in the planner (not via trait selector enforcement) so the event id
 stays `SqlSchema`.
@@ -139,7 +144,7 @@ have a `serverDefault`.
 The `sqlSchema` plugin always writes `sql-schema.json`
 (`{"version": 1, "tables": [...], "crud": [...]}`) and, when the `ddlPath`
 setting is configured, emits DDL to that path. The `dialect` setting selects
-the SQL dialect (`postgres` is the default; `sqlite` and `mysql` are
+the SQL dialect (`postgres` is the default; `sqlite` and `mariadb` are
 also supported). Planning failures are
 wrapped in `SmithyBuildException`.
 

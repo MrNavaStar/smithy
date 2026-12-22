@@ -178,6 +178,8 @@ public final class SqlDdlEmitter {
         }
         if (column.getDefaultLiteral().isPresent()) {
             definition.append(" DEFAULT ").append(dialect.defaultLiteral(column));
+        } else if (column.getComputedDefault().isPresent()) {
+            definition.append(" DEFAULT ").append(dialect.computedDefaultExpression(column));
         }
         return definition.toString();
     }
