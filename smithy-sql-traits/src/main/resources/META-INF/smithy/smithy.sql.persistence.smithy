@@ -60,20 +60,6 @@ structure column {
     sqlType: String
 }
 
-/// Marks a structure shape as a monetary value object.
-///
-/// The trait opts the shape into the portable monetary mapping regardless of
-/// the shape's name: the `amount` member must be an `integer`, `long`, `byte`,
-/// or `short` (floats are rejected) and is persisted as integer minor units,
-/// and the `currency` member must be a `string` and is persisted as a
-/// 3-character ISO 4217 code. User-provided `@smithy.sql#column` overrides win.
-///
-/// The mapping is deliberately dialect-agnostic — it never relies on a
-/// database-native money type — so the same model persists cleanly on every
-/// supported dialect.
-@trait(selector: "structure")
-structure money {}
-
 /// Declares a foreign key from a member of a `@smithy.sql#table` shape to a
 /// column of another tabled shape. The build fails if the referenced table is
 /// not tabled or the referenced member does not exist.

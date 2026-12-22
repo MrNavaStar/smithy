@@ -73,12 +73,13 @@ public class SqlSchemaPlannerTest {
     }
 
     @Test
-    public void moneyFlattensToMinorUnitsAndIsoCurrency() {
+    public void moneyStructFlattensAsOrdinaryValueObject() {
         SqlTable orders = table("orders");
         SqlColumn amount = column(orders, "price_amount");
         assertEquals(ValueKind.LONG, amount.getKind());
         SqlColumn currency = column(orders, "price_currency");
-        assertEquals("char(3)", currency.getSqlType().orElse(null));
+        assertEquals(ValueKind.STRING, currency.getKind());
+        assertFalse(currency.getSqlType().isPresent());
     }
 
     @Test

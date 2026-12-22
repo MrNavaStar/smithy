@@ -41,7 +41,6 @@ import software.amazon.smithy.sql.traits.CrudMode;
 import software.amazon.smithy.sql.traits.CrudTrait;
 import software.amazon.smithy.sql.traits.IndexDefinition;
 import software.amazon.smithy.sql.traits.IndexesTrait;
-import software.amazon.smithy.sql.traits.MoneyTrait;
 import software.amazon.smithy.sql.traits.OnDelete;
 import software.amazon.smithy.sql.traits.ReferencesTrait;
 import software.amazon.smithy.sql.traits.ServerDefaultTrait;
@@ -102,7 +101,6 @@ public final class SqlSchemaPlanner {
     private static PlanningResult planInternal(Model model) {
         List<SqlSchemaIssue> issues = new ArrayList<>();
         validateServerDefaultPlacement(model, issues);
-        validateMoneyShapes(model, issues);
 
         List<StructureShape> tabledShapes = model.shapes()
                 .filter(StructureShape.class::isInstance)
@@ -184,91 +182,8 @@ public final class SqlSchemaPlanner {
         }
     }
 
-    /**
-     * Validates every shape marked with the {@code money} trait: it must
-     * declare both convention members, with {@code amount} mapping to
-     * integral minor units and {@code currency} to a string. Runs up front so
-     * a mis-modeled monetary value fails the build even when no table
-     * currently flattens it.
-     */
-    private static void validateMoneyShapes(Model model, List<SqlSchemaIssue> issues) {
-        for (StructureShape shape : model.getStructureShapes()) {
-            if (shape.hasTrait(MoneyTrait.ID)) {
-                validateMoneyMember(model, shape, "amount", issues);
-                validateMoneyMember(model, shape, "currency", issues);
-            }
-        }
-    }
-
-    private static void validateMoneyMember(
-            Model model,
-            StructureShape owner,
-            String memberName,
-            List<SqlSchemaIssue> issues
-    ) {
-        Optional<MemberShape> maybeMember = owner.getMember(memberName);
-        if (!maybeMember.isPresent()) {
-            addIssue(issues,
-                    owner,
-                    String.format("A `@money` structure must have a `%s` member", memberName));
-            return;
-        }
-        MemberShape member = maybeMember.get();
-        Optional<Shape> maybeTarget = model.getShape(member.getTarget());
-        if (!maybeTarget.isPresent()) {
-            // Unresolved references are reported by core model validation.
-            return;
-        }
-        Shape target = maybeTarget.get();
-        if (target.getId().equals(NONE_ID) || target.getId().equals(UNIT_ID)) {
-            return;
-        }
-        if (target.getType() == ShapeType.STRUCTURE || target.getType() == ShapeType.UNION) {
-            addIssue(issues,
-                    member,
-                    String.format(
-                            "Money members `amount` and `currency` must be scalar values, but `%s` targets `%s`",
-                            memberName,
-                            target.getId()));
-            return;
-        }
-        if (memberName.equals("amount")) {
-            if (target.getType() == ShapeType.FLOAT || target.getType() == ShapeType.DOUBLE) {
-                addIssue(issues,
-                        member,
-                        String.format(
-                                "Money `amount` must be an integer or long in minor units, but targets `%s`; floats "
-                                        + "are not allowed",
-                                target.getId()));
-                return;
-            }
-            switch (target.getType()) {
-                case BYTE:
-                case SHORT:
-                case INTEGER:
-                case LONG: {
-                    return;
-                }
-                default: {
-                    addIssue(issues,
-                            member,
-                            String.format(
-                                    "Money `amount` must be an integer or long in minor units, but targets `%s`",
-                                    target.getId()));
-                    return;
-                }
-            }
-        } else if (target.getType() != ShapeType.STRING) {
-            addIssue(issues,
-                    member,
-                    String.format(
-                            "Money `currency` must be a string, but targets `%s`",
-                            target.getId()));
-        }
-    }
-
     private static void planColumns(Model model, StructureShape shape, TablePlan plan, List<SqlSchemaIssue> issues) {
-        addColumns(model, shape, "", new ArrayDeque<>(), plan, false, issues);
+        addColumns(model, shape, "", new ArrayDeque<>(), plan, issues);
 
         Map<String, String> owners = new LinkedHashMap<>();
         for (SqlColumn column : plan.columns) {
@@ -294,11 +209,10 @@ public final class SqlSchemaPlanner {
             String prefix,
             Deque<ShapeId> flattenStack,
             TablePlan plan,
-            boolean ownerIsMoney,
             List<SqlSchemaIssue> issues
     ) {
         for (MemberShape member : shape.getAllMembers().values()) {
-            addMemberColumn(model, member, prefix, flattenStack, plan, ownerIsMoney, issues);
+            addMemberColumn(model, member, prefix, flattenStack, plan, issues);
         }
     }
 
@@ -308,7 +222,6 @@ public final class SqlSchemaPlanner {
             String prefix,
             Deque<ShapeId> flattenStack,
             TablePlan plan,
-            boolean ownerIsMoney,
             List<SqlSchemaIssue> issues
     ) {
         // An explicit `@column` name flows into the generated SQL text either as this member's
@@ -368,7 +281,6 @@ public final class SqlSchemaPlanner {
                         segment,
                         flattenStack,
                         plan,
-                        targetStructure.hasTrait(MoneyTrait.ID),
                         issues);
                 flattenStack.pop();
                 return;
@@ -383,7 +295,7 @@ public final class SqlSchemaPlanner {
                 return;
             }
             default: {
-                SqlColumn column = mapLeafColumn(model, member, target, prefix, ownerIsMoney, issues);
+                SqlColumn column = mapLeafColumn(model, member, target, prefix, issues);
                 if (column != null) {
                     plan.columns.add(column);
                 }
@@ -409,7 +321,6 @@ public final class SqlSchemaPlanner {
             MemberShape member,
             Shape target,
             String prefix,
-            boolean ownerIsMoney,
             List<SqlSchemaIssue> issues
     ) {
         SqlColumn.Builder builder = SqlColumn.builder()
@@ -499,20 +410,6 @@ public final class SqlSchemaPlanner {
                                 member.getMemberName(),
                                 target.getId()));
                 return null;
-            }
-        }
-
-        SqlColumn mapped = builder.build();
-
-        // Money convention: amount is integer minor units and currency is a
-        // 3-character ISO 4217 code. The member shapes are validated up front
-        // by the @money trait check, so the mapping can be applied directly;
-        // user-provided @column.sqlType overrides win.
-        if (ownerIsMoney) {
-            if (member.getMemberName().equals("amount")) {
-                builder.kind(ValueKind.LONG);
-            } else if (member.getMemberName().equals("currency") && !mapped.getSqlType().isPresent()) {
-                builder.sqlType("char(3)");
             }
         }
 

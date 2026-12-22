@@ -66,16 +66,14 @@ projection and DDL that any generator can consume.
   `sql-schema.json` and DDL output: tables are topologically ordered by
   foreign key dependencies with alphabetical tie-breaking, columns follow
   projection order, and indexes follow table order.
-* **Money is never a float.** Monetary values are integer minor units plus an
-  ISO 4217 currency code.
 
 ### Traits
 
 `@smithy.sql#table` (structure) marks a shape as a persisted entity and names
 the table; `@smithy.sql#column` (structure > member) overrides a member's
-column name or SQL type; `@smithy.sql#money` (structure) marks a monetary
-value object; `@smithy.sql#references` (structure > member) declares a foreign
-key; `@smithy.sql#indexes` (structure) declares secondary indexes;
+column name or SQL type; `@smithy.sql#references` (structure > member)
+declares a foreign key; `@smithy.sql#indexes` (structure) declares secondary
+indexes;
 `@smithy.sql#crud` (operation) declares CRUD semantics;
 `@smithy.sql#serverDefault` (structure > member) declares server-side defaults.
 
@@ -102,9 +100,6 @@ the prelude's `smithy.api#default` trait, which serves a different purpose
   (snake_case prefix, trailing underscore). Recursive flattening, members
   targeting tabled shapes, unions, and collections of tabled shapes are
   errors. Column name collisions within a table are errors.
-* A structure marked `@money` is a monetary value object: `amount` must be
-  integer or long (floats are errors) and becomes `bigint`; `currency` must be
-  string and becomes `char(3)`. User `@column.sqlType` overrides win.
 
 ### Primary keys, foreign keys, indexes
 

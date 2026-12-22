@@ -43,7 +43,7 @@ CREATE TABLE orders (
     menu_item uuid NOT NULL,
     placed_at timestamptz NOT NULL,
     price_amount bigint NOT NULL,
-    price_currency char(3) NOT NULL,
+    price_currency text NOT NULL,
     status text DEFAULT 'pending',
     table_number integer,
     is_refundable boolean DEFAULT true,

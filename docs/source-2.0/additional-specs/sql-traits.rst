@@ -68,12 +68,6 @@ is *flattened*: each of its members becomes a column prefixed with the
 snake_case form of the outer member's name (or its ``@smithy.sql#column``
 ``name`` override when set).
 
-A structure marked with ``@smithy.sql#money`` follows a monetary convention:
-its ``amount`` member must be an ``integer`` or ``long`` (floats are rejected)
-and is emitted as ``bigint`` minor units, and its ``currency`` member must be
-a ``string`` and is emitted as ``char(3)`` (an ISO 4217 code) unless
-overridden.
-
 Anything that cannot be mapped — a member targeting a tabled shape, a union, a
 collection of tabled shapes, ``BigInteger``/``BigDecimal``, or an unmapped type
 — is a model error.
@@ -186,45 +180,6 @@ Value type
 
         @column(sqlType: "smallint")
         loyaltyPoints: Integer
-    }
-
-.. smithy-trait:: smithy.sql#money
-    :package: smithy-sql-traits
-.. _smithy-sql-money-trait:
-
----------------
-``money`` trait
----------------
-
-Summary
-    Marks a structure shape as a monetary value object.
-Trait selector
-    ``structure``
-Value type
-    Annotation trait.
-
-The trait opts the shape into the portable monetary mapping regardless of its
-name: its ``amount`` member must be integral (floats are rejected) and is
-emitted as ``bigint`` minor units, and its ``currency`` member must be a
-``string`` and is emitted as ``char(3)`` (an ISO 4217 code) unless overridden
-with ``@smithy.sql#column``. Both members are required: a ``@money`` shape
-missing either, or whose ``amount`` targets a float, is a model error.
-
-The mapping is deliberately dialect-agnostic — it never relies on a
-database-native money type — so the same model persists cleanly on every
-supported dialect.
-
-.. code-block:: smithy
-
-    use smithy.sql#money
-
-    @money
-    structure Price {
-        @required
-        amount: Long
-
-        @required
-        currency: String
     }
 
 .. smithy-trait:: smithy.sql#references
@@ -496,9 +451,8 @@ schema (the ``dialect`` setting selects the SQL dialect and currently only
 
 DDL emission is emit-only: the output is a committed migration artifact that is
 drift-checked against the model, not something the build applies to a database.
-Table order respects foreign key dependencies, identifiers are quoted only when
-the dialect requires it, and money is always integer minor units plus an ISO
-4217 currency code — never floating point.
+Table order respects foreign key dependencies, and identifiers are quoted only
+when the dialect requires it.
 
 .. code-block:: json
 
